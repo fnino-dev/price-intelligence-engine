@@ -1,15 +1,27 @@
-﻿# Price Intelligence Engine
+# Price Intelligence Engine
 
-Motor local para comparar ofertas reales de suplementos usando:
+Motor local para comparar ofertas reales usando:
+
 - €/kg
 - €/kg proteína real
-- tipo de producto
 - score calidad/precio
 - señal BUY / WAIT
+- snapshots históricos
+- diff contra captura anterior
 
-MVP inicial:
+## MVP actual
+
 - HSN Evowhey
 - HSN Evolate 2.0
 - HSN Creatina
 - MyProtein Impact Whey
 - MyProtein Impact Whey Isolate
+
+## Ejecutar
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+python -m price_intel.cli
+pytest
+notepad .\data\reports\best_buy.md
+```
