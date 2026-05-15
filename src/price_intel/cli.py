@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 import json
 from pathlib import Path
@@ -16,7 +16,7 @@ HISTORY = ROOT / "data" / "history" / "price_history.csv"
 
 
 def load_offers(path: Path = DATA) -> list[Offer]:
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = json.loads(path.read_text(encoding="utf-8-sig"))
     return [Offer(**item) for item in raw]
 
 
@@ -40,22 +40,22 @@ def render_report(offers: list[Offer]) -> str:
     lines = [
         "# Price Intelligence Report",
         "",
-        "## Best buy por categoría",
+        "## Best buy por categorÃ­a",
         "",
-        "| Category | Decision | Vendor | Product | €/kg | €/kg protein | Coupon |",
+        "| Category | Decision | Vendor | Product | â‚¬/kg | â‚¬/kg protein | Coupon |",
         "|---|---|---|---|---:|---:|---|",
     ]
 
     for category, offer in sorted(winners.items()):
         protein_real = offer.eur_per_kg_protein
         lines.append(
-            "| {category} | {decision} | {vendor} | {product} | {eurkg:.2f}€ | {eurprot} | {coupon} |".format(
+            "| {category} | {decision} | {vendor} | {product} | {eurkg:.2f}â‚¬ | {eurprot} | {coupon} |".format(
                 category=category,
                 decision=decision(offer),
                 vendor=offer.vendor,
                 product=offer.product,
                 eurkg=offer.eur_per_kg,
-                eurprot=f"{protein_real:.2f}€" if protein_real is not None else "-",
+                eurprot=f"{protein_real:.2f}â‚¬" if protein_real is not None else "-",
                 coupon=offer.coupon or "-",
             )
         )
@@ -64,14 +64,14 @@ def render_report(offers: list[Offer]) -> str:
         "",
         "## Ranking actual",
         "",
-        "| Rank | Decision | Score | Vendor | Product | Type | Price | Kg | €/kg | €/kg protein | Coupon |",
+        "| Rank | Decision | Score | Vendor | Product | Type | Price | Kg | â‚¬/kg | â‚¬/kg protein | Coupon |",
         "|---:|---|---:|---|---|---|---:|---:|---:|---:|---|",
     ]
 
     for idx, offer in enumerate(ranked, start=1):
         protein_real = offer.eur_per_kg_protein
         lines.append(
-            "| {rank} | {decision} | {score} | {vendor} | {product} | {type} | {price:.2f}€ | {kg:.2f} | {eurkg:.2f}€ | {eurprot} | {coupon} |".format(
+            "| {rank} | {decision} | {score} | {vendor} | {product} | {type} | {price:.2f}â‚¬ | {kg:.2f} | {eurkg:.2f}â‚¬ | {eurprot} | {coupon} |".format(
                 rank=idx,
                 decision=decision(offer),
                 score=score(offer),
@@ -81,7 +81,7 @@ def render_report(offers: list[Offer]) -> str:
                 price=offer.price_eur,
                 kg=offer.weight_kg,
                 eurkg=offer.eur_per_kg,
-                eurprot=f"{protein_real:.2f}€" if protein_real is not None else "-",
+                eurprot=f"{protein_real:.2f}â‚¬" if protein_real is not None else "-",
                 coupon=offer.coupon or "-",
             )
         )
@@ -90,9 +90,9 @@ def render_report(offers: list[Offer]) -> str:
         "",
         "## Reglas V2",
         "",
-        "- Whey concentrado: BUY <= 20 €/kg, STRONG_BUY <= 18 €/kg.",
-        "- Whey isolate: BUY <= 28 €/kg, STRONG_BUY <= 26 €/kg.",
-        "- Creatina: BUY <= 20 €/kg, STRONG_BUY <= 18 €/kg.",
+        "- Whey concentrado: BUY <= 20 â‚¬/kg, STRONG_BUY <= 18 â‚¬/kg.",
+        "- Whey isolate: BUY <= 28 â‚¬/kg, STRONG_BUY <= 26 â‚¬/kg.",
+        "- Creatina: BUY <= 20 â‚¬/kg, STRONG_BUY <= 18 â‚¬/kg.",
         "",
     ]
 
@@ -123,7 +123,7 @@ def write_best_buy_json(offers: list[Offer]) -> None:
     BEST_BUY_JSON.parent.mkdir(parents=True, exist_ok=True)
     BEST_BUY_JSON.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False),
-        encoding="utf-8",
+        encoding="utf-8-sig",
     )
 
 
@@ -131,7 +131,7 @@ def main() -> None:
     offers = load_offers()
 
     REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(render_report(offers), encoding="utf-8")
+    REPORT.write_text(render_report(offers), encoding="utf-8-sig")
 
     write_best_buy_json(offers)
     append_history(offers, HISTORY)
@@ -143,3 +143,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
