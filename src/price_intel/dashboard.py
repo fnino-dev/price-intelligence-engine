@@ -10,6 +10,7 @@ from .deal_engine import evaluate_deal
 from .models import Offer
 from .scoring import decision, score
 from .validation import suspicious_reason
+from .alerts import write_alerts
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -58,6 +59,7 @@ def render_offer(offer: Offer) -> str:
 
 def main() -> None:
     offers = load_offers()
+    alerts = write_alerts()
 
     best = best_by_category(offers)
     stats = historical_stats(HISTORY)
@@ -126,6 +128,23 @@ def main() -> None:
             f"LOW={item['lowest_price_eur']:.2f} EUR | "
             f"HIGH={item['highest_price_eur']:.2f} EUR"
         )
+
+
+    lines += [
+        "",
+        "## ALERTS",
+        "",
+    ]
+
+    if alerts:
+        for alert in alerts:
+            lines.append(
+                f"- {alert['vendor']} | {alert['product']} | "
+                f"{alert['signal']} | {alert['history']} | "
+                f"{alert['price_eur']:.2f} EUR | {alert['eur_per_kg']:.2f} EUR/kg"
+            )
+    else:
+        lines.append("- No active alerts.")
 
     suspicious = [offer for offer in offers if suspicious_reason(offer)]
 
