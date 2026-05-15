@@ -1,0 +1,22 @@
+[
+  {
+    "source": "chollometro",
+    "vendor": "MyProtein",
+    "product": "Impact Whey Protein 2.5kg",
+    "price_eur": 89.99,
+    "coupon": "SUMP",
+    "community_score": 93,
+    "notes": "Very hot deal",
+    "detected_at": "2026-05-15"
+  },
+  {
+    "source": "reddit",
+    "vendor": "HSN",
+    "product": "Evowhey 2kg",
+    "price_eur": 44.95,
+    "coupon": "FITES",
+    "community_score": 88,
+    "notes": "Repeated mention in /r/FitnessES",
+    "detected_at": "2026-05-14"
+  }
+]
