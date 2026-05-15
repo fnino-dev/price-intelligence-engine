@@ -64,5 +64,16 @@
     "protein_pct": 0.8,
     "coupon": "ESTUHSN",
     "source_url": "manual_test"
+  },
+  {
+    "vendor": "HSN",
+    "product": "Evowhey Protein",
+    "category": "protein",
+    "protein_type": "whey_concentrate",
+    "weight_kg": 2.0,
+    "price_eur": 39.99,
+    "protein_pct": 0.8,
+    "coupon": "ESTUHSN",
+    "source_url": "https://www.hsnstore.com/marcas/sport-series/evowhey-protein"
   }
 ]

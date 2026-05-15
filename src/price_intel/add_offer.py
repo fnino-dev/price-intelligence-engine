@@ -22,8 +22,19 @@ def save_json(payload: list[dict]) -> None:
     )
 
 
+def offer_key(offer: dict) -> tuple:
+    return (
+        str(offer.get("vendor", "")).lower(),
+        str(offer.get("product", "")).lower(),
+        str(offer.get("category", "")).lower(),
+        str(offer.get("protein_type", "")).lower(),
+        float(offer.get("weight_kg") or 0),
+        str(offer.get("coupon", "")).lower(),
+    )
+
+
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Add a new offer non-interactively.")
+    parser = argparse.ArgumentParser(description="Add or update an offer non-interactively.")
 
     parser.add_argument("--vendor", required=True)
     parser.add_argument("--product", required=True)
@@ -34,7 +45,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--price-eur", type=float, required=True)
     parser.add_argument("--coupon", default="none")
     parser.add_argument("--source-url", default="manual")
-    parser.add_argument("--rebuild", action="store_true", help="Rebuild reports after adding offer.")
+    parser.add_argument("--upsert", action="store_true")
+    parser.add_argument("--rebuild", action="store_true")
 
     return parser.parse_args()
 
@@ -62,10 +74,22 @@ def main() -> None:
         "source_url": args.source_url,
     }
 
-    payload.append(new_offer)
+    updated = False
+
+    if args.upsert:
+        new_key = offer_key(new_offer)
+        for idx, existing in enumerate(payload):
+            if offer_key(existing) == new_key:
+                payload[idx] = new_offer
+                updated = True
+                break
+
+    if not updated:
+        payload.append(new_offer)
+
     save_json(payload)
 
-    print("Offer added:")
+    print("Offer updated:" if updated else "Offer added:")
     print(json.dumps(new_offer, indent=2, ensure_ascii=False))
 
     if args.rebuild:
