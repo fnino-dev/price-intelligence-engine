@@ -1,0 +1,20 @@
+[
+  {
+    "source": "telegram",
+    "vendor": "MyProtein",
+    "code": "SUMP",
+    "discount_pct": 45,
+    "community_score": 95,
+    "notes": "Shared by multiple channels",
+    "detected_at": "2026-05-15"
+  },
+  {
+    "source": "reddit",
+    "vendor": "HSN",
+    "code": "FITES",
+    "discount_pct": 35,
+    "community_score": 82,
+    "notes": "Still active according to community reports",
+    "detected_at": "2026-05-14"
+  }
+]

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from .cli import best_by_category, load_offers
+from .community import load_community_coupons, load_community_deals
 from .coupons import best_coupon_by_vendor
 from .historical import historical_stats
 from .models import Offer
@@ -45,6 +46,8 @@ def main() -> None:
     coupons = best_coupon_by_vendor()
 
     ranked = sorted(offers, key=score, reverse=True)
+    community_deals = load_community_deals()
+    community_coupons = load_community_coupons()
 
     lines = [
         "# Price Intelligence Dashboard",
@@ -71,6 +74,46 @@ def main() -> None:
             f"STATUS={coupon['status']} | "
             f"SOURCE={coupon['source']}"
         )
+
+
+    lines += [
+        "",
+        "## COMMUNITY SIGNALS",
+        "",
+    ]
+
+    top_coupons = sorted(community_coupons, key=lambda item: item.community_score, reverse=True)[:5]
+    lines.append("### Hottest coupons")
+    if top_coupons:
+        for coupon in top_coupons:
+            lines.append(
+                f"- {coupon.vendor} | CODE={coupon.code} | DISCOUNT={coupon.discount_pct}% | SCORE={coupon.community_score} | SOURCE={coupon.source}"
+            )
+    else:
+        lines.append("- No coupons ingested.")
+
+    vendor_counts: dict[str, int] = {}
+    for deal in community_deals:
+        vendor_counts[deal.vendor] = vendor_counts.get(deal.vendor, 0) + 1
+
+    lines.append("")
+    lines.append("### Most repeated vendors")
+    if vendor_counts:
+        for vendor, count in sorted(vendor_counts.items(), key=lambda item: (-item[1], item[0]))[:5]:
+            lines.append(f"- {vendor} | MENTIONS={count}")
+    else:
+        lines.append("- No vendor mentions ingested.")
+
+    lines.append("")
+    lines.append("### Highest community scores")
+    top_deals = sorted(community_deals, key=lambda item: item.community_score, reverse=True)[:5]
+    if top_deals:
+        for deal in top_deals:
+            lines.append(
+                f"- {deal.vendor} | {deal.product} | PRICE={deal.price_eur:.2f} EUR | SCORE={deal.community_score} | SOURCE={deal.source}"
+            )
+    else:
+        lines.append("- No deals ingested.")
 
     lines += [
         "",
