@@ -1,27 +1,27 @@
-﻿# Price Intelligence Report
+# Price Intelligence Report
 
-## Best buy por categorÃ­a
+## Best buy por categoría
 
-| Category | Decision | Vendor | Product | â‚¬/kg | â‚¬/kg protein | Coupon |
-|---|---|---|---|---:|---:|---|
-| creatine | OK | HSN | Creatina Monohidrato 200 Mesh | 23.72â‚¬ | - | none |
-| whey_concentrate | BUY | HSN | Test Auto Whey | 20.00â‚¬ | 24.99â‚¬ | ESTUHSN |
-| whey_isolate | OK | MyProtein | Impact Whey Isolate | 30.04â‚¬ | 33.37â‚¬ | sump |
+| Category | Decision | History | Vendor | Product | €/kg | €/kg protein | Coupon |
+|---|---|---|---|---|---:|---:|---|
+| creatine | OK | HISTORICAL_LOW | HSN | Creatina Monohidrato 200 Mesh | 23.72€ | - | none |
+| whey_concentrate | BUY | HISTORICAL_LOW | HSN | Test Auto Whey | 20.00€ | 24.99€ | ESTUHSN |
+| whey_isolate | OK | HISTORICAL_HIGH | MyProtein | Impact Whey Isolate | 30.04€ | 33.37€ | sump |
 
 ## Ranking actual
 
-| Rank | Decision | Score | Vendor | Product | Type | Price | Kg | â‚¬/kg | â‚¬/kg protein | Coupon |
-|---:|---|---:|---|---|---|---:|---:|---:|---:|---|
-| 1 | BUY | 100.03 | HSN | Test Auto Whey | whey_concentrate | 39.99â‚¬ | 2.00 | 20.00â‚¬ | 24.99â‚¬ | ESTUHSN |
-| 2 | BUY | 100.03 | HSN | Evowhey Protein | whey_concentrate | 39.99â‚¬ | 2.00 | 20.00â‚¬ | 24.99â‚¬ | ESTUHSN |
-| 3 | OK | 95.26 | HSN | Evowhey Protein | whey_concentrate | 41.99â‚¬ | 2.00 | 21.00â‚¬ | 26.24â‚¬ | none |
-| 4 | OK | 93.22 | MyProtein | Impact Whey Isolate | whey_isolate | 81.10â‚¬ | 2.70 | 30.04â‚¬ | 33.37â‚¬ | sump |
-| 5 | WAIT | 86.31 | MyProtein | Impact Whey Protein | whey_concentrate | 104.28â‚¬ | 4.50 | 23.17â‚¬ | 28.97â‚¬ | sump |
-| 6 | WAIT | 86.17 | HSN | Evolate 2.0 Whey Isolate CFM | whey_isolate | 64.99â‚¬ | 2.00 | 32.49â‚¬ | 36.11â‚¬ | none |
-| 7 | OK | 84.32 | HSN | Creatina Monohidrato 200 Mesh | creatine | 23.72â‚¬ | 1.00 | 23.72â‚¬ | - | none |
+| Rank | Decision | History | Score | Vendor | Product | Type | Price | Kg | €/kg | €/kg protein | Coupon |
+|---:|---|---|---:|---|---|---|---:|---:|---:|---:|---|
+| 1 | BUY | HISTORICAL_LOW | 100.03 | HSN | Test Auto Whey | whey_concentrate | 39.99€ | 2.00 | 20.00€ | 24.99€ | ESTUHSN |
+| 2 | BUY | HISTORICAL_LOW | 100.03 | HSN | Evowhey Protein | whey_concentrate | 39.99€ | 2.00 | 20.00€ | 24.99€ | ESTUHSN |
+| 3 | OK | HISTORICAL_LOW | 95.26 | HSN | Evowhey Protein | whey_concentrate | 41.99€ | 2.00 | 21.00€ | 26.24€ | none |
+| 4 | OK | HISTORICAL_HIGH | 93.22 | MyProtein | Impact Whey Isolate | whey_isolate | 81.10€ | 2.70 | 30.04€ | 33.37€ | sump |
+| 5 | WAIT | HISTORICAL_HIGH | 86.31 | MyProtein | Impact Whey Protein | whey_concentrate | 104.28€ | 4.50 | 23.17€ | 28.97€ | sump |
+| 6 | WAIT | HISTORICAL_LOW | 86.17 | HSN | Evolate 2.0 Whey Isolate CFM | whey_isolate | 64.99€ | 2.00 | 32.49€ | 36.11€ | none |
+| 7 | OK | HISTORICAL_LOW | 84.32 | HSN | Creatina Monohidrato 200 Mesh | creatine | 23.72€ | 1.00 | 23.72€ | - | none |
 
-## Reglas V2
+## Reglas
 
-- Whey concentrado: BUY <= 20 â‚¬/kg, STRONG_BUY <= 18 â‚¬/kg.
-- Whey isolate: BUY <= 28 â‚¬/kg, STRONG_BUY <= 26 â‚¬/kg.
-- Creatina: BUY <= 20 â‚¬/kg, STRONG_BUY <= 18 â‚¬/kg.
+- HISTORICAL_LOW: mejor precio visto para ese producto/cupón/formato.
+- HISTORICAL_HIGH: peor precio visto para ese producto/cupón/formato.
+- BUY/STRONG_BUY: precio suficientemente bueno según umbrales.
