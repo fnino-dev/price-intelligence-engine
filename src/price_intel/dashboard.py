@@ -7,6 +7,7 @@ from .coupons import best_coupon_by_vendor
 from .historical import historical_stats
 from .models import Offer
 from .scoring import decision, score
+from .vendors import get_vendor_profile
 from .validation import suspicious_reason
 
 
@@ -70,6 +71,23 @@ def main() -> None:
             f"DISCOUNT={coupon['typical_discount_pct']}% | "
             f"STATUS={coupon['status']} | "
             f"SOURCE={coupon['source']}"
+        )
+
+    lines += [
+        "",
+        "## VENDOR INTELLIGENCE",
+        "",
+    ]
+
+    seen_vendors = sorted({offer.vendor for offer in offers})
+    for vendor in seen_vendors:
+        profile = get_vendor_profile(vendor)
+        lines.append(
+            f"- {vendor} | "
+            f"RELIABILITY={profile['reliability']} | "
+            f"COUPON_FREQUENCY={profile['coupon_frequency']} | "
+            f"PRICING_BEHAVIOR={profile['pricing_behavior']} | "
+            f"TYPICAL_DISCOUNT={profile['typical_discount_pct']}%"
         )
 
     lines += [

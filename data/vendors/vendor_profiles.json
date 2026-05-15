@@ -1,0 +1,14 @@
+{
+  "MyProtein": {
+    "reliability": 85,
+    "coupon_frequency": "aggressive",
+    "typical_discount_pct": 45,
+    "pricing_behavior": "volatile"
+  },
+  "HSN": {
+    "reliability": 95,
+    "coupon_frequency": "stable",
+    "typical_discount_pct": 10,
+    "pricing_behavior": "stable"
+  }
+}
