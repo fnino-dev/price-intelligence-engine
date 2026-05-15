@@ -14,7 +14,7 @@
 |---:|---|---|---:|---|---|---|---:|---:|---:|---:|---|
 | 1 | STRONG_BUY | HISTORICAL_LOW | 120 | HSN | EVOWHEY PROTEIN | whey_concentrate | 6.14€ | 2.00 | 3.07€ | 3.84€ | none |
 | 2 | BUY | HISTORICAL_LOW | 100.03 | HSN | Test Auto Whey | whey_concentrate | 39.99€ | 2.00 | 20.00€ | 24.99€ | ESTUHSN |
-| 3 | BUY | HISTORICAL_LOW | 100.03 | HSN | Evowhey Protein | whey_concentrate | 39.99€ | 2.00 | 20.00€ | 24.99€ | ESTUHSN |
+| 3 | BUY | HISTORICAL_LOW | 100.03 | HSN | EVOWHEY PROTEIN | whey_concentrate | 39.99€ | 2.00 | 20.00€ | 24.99€ | ESTUHSN |
 | 4 | OK | HISTORICAL_HIGH | 93.22 | MyProtein | Impact Whey Isolate | whey_isolate | 81.10€ | 2.70 | 30.04€ | 33.37€ | sump |
 | 5 | WAIT | HISTORICAL_HIGH | 86.31 | MyProtein | Impact Whey Protein | whey_concentrate | 104.28€ | 4.50 | 23.17€ | 28.97€ | sump |
 | 6 | WAIT | HISTORICAL_LOW | 86.17 | HSN | Evolate 2.0 Whey Isolate CFM | whey_isolate | 64.99€ | 2.00 | 32.49€ | 36.11€ | none |
