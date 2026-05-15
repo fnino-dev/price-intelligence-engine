@@ -1,0 +1,57 @@
+﻿[
+  {
+    "vendor": "HSN",
+    "product": "Evowhey Protein",
+    "category": "protein",
+    "protein_type": "whey_concentrate",
+    "weight_kg": 2.0,
+    "price_eur": 41.99,
+    "protein_pct": 0.80,
+    "coupon": "none",
+    "source_url": "https://www.hsnstore.com/marcas/sport-series/evowhey-protein"
+  },
+  {
+    "vendor": "HSN",
+    "product": "Evolate 2.0 Whey Isolate CFM",
+    "category": "protein",
+    "protein_type": "whey_isolate",
+    "weight_kg": 2.0,
+    "price_eur": 64.99,
+    "protein_pct": 0.90,
+    "coupon": "none",
+    "source_url": "https://www.hsnstore.com/marcas/sport-series/evolate-2-0-whey-isolate-cfm"
+  },
+  {
+    "vendor": "HSN",
+    "product": "Creatina Monohidrato 200 Mesh",
+    "category": "creatine",
+    "protein_type": null,
+    "weight_kg": 1.0,
+    "price_eur": 23.72,
+    "protein_pct": null,
+    "coupon": "none",
+    "source_url": "https://www.hsnstore.com/marcas/raw-series/creatina-monohidrato-en-polvo-200-mesh"
+  },
+  {
+    "vendor": "MyProtein",
+    "product": "Impact Whey Protein",
+    "category": "protein",
+    "protein_type": "whey_concentrate",
+    "weight_kg": 4.5,
+    "price_eur": 104.28,
+    "protein_pct": 0.80,
+    "coupon": "sump",
+    "source_url": "manual_app_price"
+  },
+  {
+    "vendor": "MyProtein",
+    "product": "Impact Whey Isolate",
+    "category": "protein",
+    "protein_type": "whey_isolate",
+    "weight_kg": 2.7,
+    "price_eur": 81.10,
+    "protein_pct": 0.90,
+    "coupon": "sump",
+    "source_url": "manual_app_price"
+  }
+]
