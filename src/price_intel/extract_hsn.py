@@ -5,8 +5,7 @@ import json
 import re
 from pathlib import Path
 
-import requests
-from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
 
 from .import_offers import main as import_main
 
@@ -21,37 +20,47 @@ PRODUCTS = [
         "category": "protein",
         "protein_type": "whey_concentrate",
         "protein_pct": 0.80,
+        "fallback_weight_kg": 2.0,
     },
     {
         "url": "https://www.hsnstore.com/marcas/sport-series/evolate-2-0-whey-isolate-cfm",
         "category": "protein",
         "protein_type": "whey_isolate",
         "protein_pct": 0.90,
+        "fallback_weight_kg": 2.0,
     },
     {
         "url": "https://www.hsnstore.com/marcas/raw-series/creatina-monohidrato-en-polvo-200-mesh",
         "category": "creatine",
         "protein_type": None,
         "protein_pct": None,
+        "fallback_weight_kg": 1.0,
     },
 ]
 
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0",
-}
-
-
 def parse_price(text: str) -> float | None:
-    match = re.search(r"([0-9]+,[0-9]+)", text)
-    if not match:
+    matches = re.findall(r"([0-9]+(?:[.,][0-9]{2}))\s*€", text)
+
+    if not matches:
+        matches = re.findall(r"€\s*([0-9]+(?:[.,][0-9]{2}))", text)
+
+    if not matches:
         return None
 
-    return float(match.group(1).replace(",", "."))
+    values = [float(value.replace(",", ".")) for value in matches]
+
+    # Evitamos precios absurdamente bajos de cuotas/envíos o textos secundarios.
+    values = [value for value in values if value >= 5]
+
+    if not values:
+        return None
+
+    return min(values)
 
 
-def parse_weight_kg(name: str) -> float | None:
-    lower = name.lower()
+def parse_weight_kg(text: str) -> float | None:
+    lower = text.lower()
 
     kg_match = re.search(r"([0-9]+(?:[.,][0-9]+)?)\s*kg", lower)
     if kg_match:
@@ -64,39 +73,25 @@ def parse_weight_kg(name: str) -> float | None:
     return None
 
 
-def extract_product(config: dict) -> dict:
-    response = requests.get(config["url"], headers=HEADERS, timeout=30)
-    response.raise_for_status()
+def extract_product(page, config: dict) -> dict:
+    page.goto(config["url"], wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_timeout(3000)
 
-    soup = BeautifulSoup(response.text, "lxml")
+    title = page.locator("h1").first.inner_text(timeout=15000).strip()
+    body_text = page.locator("body").inner_text(timeout=15000)
 
-    title = soup.find("h1")
-    if not title:
-        raise RuntimeError(f"Could not find title for {config['url']}")
-
-    product_name = title.get_text(strip=True)
-
-    price_candidates = soup.find_all(string=re.compile(r"€"))
-
-    price = None
-
-    for candidate in price_candidates:
-        parsed = parse_price(str(candidate))
-        if parsed:
-            price = parsed
-            break
-
+    price = parse_price(body_text)
     if price is None:
-        raise RuntimeError(f"Could not parse price for {product_name}")
+        raise RuntimeError(f"Could not parse price for {title}")
 
-    weight_kg = parse_weight_kg(product_name)
+    weight_kg = parse_weight_kg(title) or parse_weight_kg(body_text)
 
     if weight_kg is None:
-        weight_kg = 1.0
+        weight_kg = config["fallback_weight_kg"]
 
     return {
         "vendor": "HSN",
-        "product": product_name,
+        "product": title,
         "category": config["category"],
         "protein_type": config["protein_type"],
         "weight_kg": weight_kg,
@@ -108,8 +103,9 @@ def extract_product(config: dict) -> dict:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Extract HSN offers.")
+    parser = argparse.ArgumentParser(description="Extract HSN offers with Playwright.")
     parser.add_argument("--rebuild", action="store_true")
+    parser.add_argument("--headed", action="store_true")
     return parser.parse_args()
 
 
@@ -120,15 +116,27 @@ def main() -> None:
 
     offers = []
 
-    for product in PRODUCTS:
-        try:
-            extracted = extract_product(product)
-            offers.append(extracted)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=not args.headed)
+        page = browser.new_page(
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.0.0 Safari/537.36"
+            ),
+            locale="es-ES",
+        )
 
-            print(f"Extracted: {extracted['product']}")
-        except Exception as exc:
-            print(f"Failed: {product['url']}")
-            print(exc)
+        for product in PRODUCTS:
+            try:
+                extracted = extract_product(page, product)
+                offers.append(extracted)
+                print(f"Extracted: {extracted['product']} -> {extracted['price_eur']}€")
+            except Exception as exc:
+                print(f"Failed: {product['url']}")
+                print(exc)
+
+        browser.close()
 
     OUTPUT.write_text(
         json.dumps(offers, indent=2, ensure_ascii=False),
