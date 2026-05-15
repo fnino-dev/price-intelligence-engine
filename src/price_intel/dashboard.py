@@ -3,10 +3,11 @@
 from pathlib import Path
 
 from .cli import best_by_category, load_offers
+from .coupons import best_coupon_by_vendor
 from .historical import historical_stats
 from .models import Offer
 from .scoring import decision, score
-from .validation import suspicious_reason`r`nfrom .coupons import best_coupon_by_vendor
+from .validation import suspicious_reason
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,19 +17,19 @@ HISTORY = ROOT / "data" / "history" / "price_history.csv"
 
 def render_offer(offer: Offer) -> str:
     protein_real = (
-        f"{offer.eur_per_kg_protein:.2f}€/kg protein"
+        f"{offer.eur_per_kg_protein:.2f} EUR/kg protein"
         if offer.eur_per_kg_protein is not None
         else "-"
     )
 
     suspicious = suspicious_reason(offer)
 
-    warning = f" ⚠️ {suspicious}" if suspicious else ""
+    warning = f" [WARNING: {suspicious}]" if suspicious else ""
 
     return (
         f"- {offer.vendor} | {offer.product} | "
-        f"{offer.price_eur:.2f}€ | "
-        f"{offer.eur_per_kg:.2f}€/kg | "
+        f"{offer.price_eur:.2f} EUR | "
+        f"{offer.eur_per_kg:.2f} EUR/kg | "
         f"{protein_real} | "
         f"{decision(offer)} | "
         f"score={score(offer)}"
@@ -38,15 +39,17 @@ def render_offer(offer: Offer) -> str:
 
 def main() -> None:
     offers = load_offers()
+
     best = best_by_category(offers)
-    stats = historical_stats(HISTORY)`r`n    coupons = best_coupon_by_vendor()
+    stats = historical_stats(HISTORY)
+    coupons = best_coupon_by_vendor()
 
     ranked = sorted(offers, key=score, reverse=True)
 
     lines = [
         "# Price Intelligence Dashboard",
         "",
-        "## 🏆 Mejores compras actuales",
+        "## BEST CURRENT DEALS",
         "",
     ]
 
@@ -56,7 +59,22 @@ def main() -> None:
         lines.append("")
 
     lines += [
-        "## 🎟️ Best coupons by vendor",`r`n        "",`r`n    ]`r`n`r`n    for vendor, coupon in sorted(coupons.items()):`r`n        lines.append(f"- {vendor}: {coupon['code']} | {coupon['typical_discount_pct']}% | {coupon['status']} | {coupon['source']}")`r`n`r`n    lines += [`r`n        "## 📊 Top ranking global",
+        "## BEST COUPONS",
+        "",
+    ]
+
+    for vendor, coupon in sorted(coupons.items()):
+        lines.append(
+            f"- {vendor} | "
+            f"CODE={coupon['code']} | "
+            f"DISCOUNT={coupon['typical_discount_pct']}% | "
+            f"STATUS={coupon['status']} | "
+            f"SOURCE={coupon['source']}"
+        )
+
+    lines += [
+        "",
+        "## TOP GLOBAL RANKING",
         "",
     ]
 
@@ -65,7 +83,7 @@ def main() -> None:
 
     lines += [
         "",
-        "## 📉 Historical Intelligence",
+        "## HISTORICAL INTELLIGENCE",
         "",
     ]
 
@@ -86,15 +104,15 @@ def main() -> None:
 
         lines.append(
             f"- {offer.product}: "
-            f"LOW={item['lowest_price_eur']:.2f}€ | "
-            f"HIGH={item['highest_price_eur']:.2f}€"
+            f"LOW={item['lowest_price_eur']:.2f} EUR | "
+            f"HIGH={item['highest_price_eur']:.2f} EUR"
         )
 
     suspicious = [offer for offer in offers if suspicious_reason(offer)]
 
     lines += [
         "",
-        "## ⚠️ Suspicious prices",
+        "## SUSPICIOUS PRICES",
         "",
     ]
 
@@ -112,4 +130,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
