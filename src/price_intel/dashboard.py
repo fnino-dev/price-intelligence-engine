@@ -6,6 +6,7 @@ from pathlib import Path
 from .cli import best_by_category, load_offers
 from .coupons import best_coupon_by_vendor
 from .historical import historical_stats
+from .deal_engine import evaluate_deal
 from .models import Offer
 from .scoring import decision, score
 from .validation import suspicious_reason
@@ -38,8 +39,9 @@ def render_offer(offer: Offer) -> str:
     )
 
     suspicious = suspicious_reason(offer)
-
     warning = f" [WARNING: {suspicious}]" if suspicious else ""
+    deal = evaluate_deal(offer)
+    reasons = "; ".join(deal["reasons"])
 
     return (
         f"- {offer.vendor} | {offer.product} | "
@@ -47,7 +49,9 @@ def render_offer(offer: Offer) -> str:
         f"{offer.eur_per_kg:.2f} EUR/kg | "
         f"{protein_real} | "
         f"{decision(offer)} | "
-        f"score={score(offer)}"
+        f"score={score(offer)} | "
+        f"SIGNAL={deal['signal']} | CONFIDENCE={deal['confidence']:.2f} | "
+        f"REASONS={reasons}"
         f"{warning}"
     )
 
