@@ -1,6 +1,7 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from .models import Offer
+from .vendors import get_vendor_profile
 
 
 TARGETS = {
@@ -22,7 +23,7 @@ TARGETS = {
 }
 
 
-def decision(offer: Offer) -> str:
+def _base_decision(offer: Offer) -> str:
     key = offer.protein_type if offer.category == "protein" else offer.category
     target = TARGETS.get(key)
 
@@ -41,6 +42,26 @@ def decision(offer: Offer) -> str:
     return "OK"
 
 
+def decision(offer: Offer) -> str:
+    base = _base_decision(offer)
+
+    if base in {"UNKNOWN", "WAIT"}:
+        return base
+
+    profile = get_vendor_profile(offer.vendor)
+    pricing_behavior = profile.get("pricing_behavior")
+    coupon_frequency = profile.get("coupon_frequency")
+
+    # Conservative deterministic adjustment: for volatile/aggressive vendors,
+    # demote non-exceptional positive recommendations to WAIT.
+    if pricing_behavior == "volatile" and base in {"BUY", "OK"}:
+        return "WAIT"
+    if coupon_frequency == "aggressive" and base == "BUY":
+        return "WAIT"
+
+    return base
+
+
 def score(offer: Offer) -> float:
     key = offer.protein_type if offer.category == "protein" else offer.category
     target = TARGETS.get(key)
@@ -52,4 +73,15 @@ def score(offer: Offer) -> float:
     buy_target = target["buy"]
 
     raw = 100 * (buy_target / metric)
-    return round(min(raw, 120), 2)
+
+    profile = get_vendor_profile(offer.vendor)
+    reliability = float(profile.get("reliability", 70))
+    pricing_behavior = profile.get("pricing_behavior")
+
+    # Confidence multiplier anchored at 70 baseline.
+    confidence_multiplier = 1 + ((reliability - 70) / 200)
+    if pricing_behavior == "volatile":
+        confidence_multiplier -= 0.10
+
+    adjusted = raw * confidence_multiplier
+    return round(min(adjusted, 120), 2)
