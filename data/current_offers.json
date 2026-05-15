@@ -6,7 +6,7 @@
     "protein_type": "whey_concentrate",
     "weight_kg": 2.0,
     "price_eur": 41.99,
-    "protein_pct": 0.80,
+    "protein_pct": 0.8,
     "coupon": "none",
     "source_url": "https://www.hsnstore.com/marcas/sport-series/evowhey-protein"
   },
@@ -17,7 +17,7 @@
     "protein_type": "whey_isolate",
     "weight_kg": 2.0,
     "price_eur": 64.99,
-    "protein_pct": 0.90,
+    "protein_pct": 0.9,
     "coupon": "none",
     "source_url": "https://www.hsnstore.com/marcas/sport-series/evolate-2-0-whey-isolate-cfm"
   },
@@ -39,7 +39,7 @@
     "protein_type": "whey_concentrate",
     "weight_kg": 4.5,
     "price_eur": 104.28,
-    "protein_pct": 0.80,
+    "protein_pct": 0.8,
     "coupon": "sump",
     "source_url": "manual_app_price"
   },
@@ -49,9 +49,20 @@
     "category": "protein",
     "protein_type": "whey_isolate",
     "weight_kg": 2.7,
-    "price_eur": 81.10,
-    "protein_pct": 0.90,
+    "price_eur": 81.1,
+    "protein_pct": 0.9,
     "coupon": "sump",
     "source_url": "manual_app_price"
+  },
+  {
+    "vendor": "HSN",
+    "product": "Test Auto Whey",
+    "category": "protein",
+    "protein_type": "whey_concentrate",
+    "weight_kg": 2.0,
+    "price_eur": 39.99,
+    "protein_pct": 0.8,
+    "coupon": "ESTUHSN",
+    "source_url": "manual_test"
   }
 ]

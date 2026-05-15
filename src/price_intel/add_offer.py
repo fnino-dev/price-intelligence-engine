@@ -1,5 +1,6 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -8,37 +9,6 @@ from .cli import main as rebuild_reports
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "current_offers.json"
-
-
-VENDOR_ALIASES = {
-    "hsn": "HSN",
-    "myprotein": "MyProtein",
-    "bulk": "Bulk",
-}
-
-
-PROTEIN_TYPES = {
-    "1": "whey_concentrate",
-    "2": "whey_isolate",
-    "3": "other",
-}
-
-
-CATEGORY_TYPES = {
-    "1": "protein",
-    "2": "creatine",
-    "3": "other",
-}
-
-
-def ask(prompt: str, default: str | None = None) -> str:
-    suffix = f" [{default}]" if default else ""
-    value = input(f"{prompt}{suffix}: ").strip()
-
-    if not value and default is not None:
-        return default
-
-    return value
 
 
 def load_json() -> list[dict]:
@@ -52,63 +22,54 @@ def save_json(payload: list[dict]) -> None:
     )
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Add a new offer non-interactively.")
+
+    parser.add_argument("--vendor", required=True)
+    parser.add_argument("--product", required=True)
+    parser.add_argument("--category", required=True, choices=["protein", "creatine", "other"])
+    parser.add_argument("--protein-type", default=None)
+    parser.add_argument("--protein-pct", type=float, default=None)
+    parser.add_argument("--weight-kg", type=float, required=True)
+    parser.add_argument("--price-eur", type=float, required=True)
+    parser.add_argument("--coupon", default="none")
+    parser.add_argument("--source-url", default="manual")
+    parser.add_argument("--rebuild", action="store_true", help="Rebuild reports after adding offer.")
+
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
+
+    if args.category == "protein":
+        if not args.protein_type:
+            raise SystemExit("--protein-type is required when --category protein")
+        if args.protein_pct is None:
+            raise SystemExit("--protein-pct is required when --category protein")
+
     payload = load_json()
 
-    print("=== Add Offer ===")
-
-    vendor_input = ask("Vendor (hsn/myprotein/bulk)")
-    vendor = VENDOR_ALIASES.get(vendor_input.lower(), vendor_input)
-
-    product = ask("Product")
-
-    print("Category:")
-    print("1. protein")
-    print("2. creatine")
-    print("3. other")
-
-    category = CATEGORY_TYPES.get(ask("Select category", "1"), "other")
-
-    protein_type = None
-    protein_pct = None
-
-    if category == "protein":
-        print("Protein type:")
-        print("1. whey_concentrate")
-        print("2. whey_isolate")
-        print("3. other")
-
-        protein_type = PROTEIN_TYPES.get(ask("Select protein type", "1"), "other")
-        protein_pct = float(ask("Protein % (example 0.80)", "0.80"))
-
-    weight_kg = float(ask("Weight kg"))
-    price_eur = float(ask("Price EUR"))
-
-    coupon = ask("Coupon", "none")
-    source_url = ask("Source URL", "manual")
-
     new_offer = {
-        "vendor": vendor,
-        "product": product,
-        "category": category,
-        "protein_type": protein_type,
-        "weight_kg": weight_kg,
-        "price_eur": price_eur,
-        "protein_pct": protein_pct,
-        "coupon": coupon,
-        "source_url": source_url,
+        "vendor": args.vendor,
+        "product": args.product,
+        "category": args.category,
+        "protein_type": args.protein_type,
+        "weight_kg": args.weight_kg,
+        "price_eur": args.price_eur,
+        "protein_pct": args.protein_pct,
+        "coupon": args.coupon,
+        "source_url": args.source_url,
     }
 
     payload.append(new_offer)
-
     save_json(payload)
 
-    print("Offer added successfully.")
-    print("Rebuilding reports...")
+    print("Offer added:")
+    print(json.dumps(new_offer, indent=2, ensure_ascii=False))
 
-    rebuild_reports()
-
-    print("Done.")
+    if args.rebuild:
+        rebuild_reports()
 
 
 if __name__ == "__main__":
