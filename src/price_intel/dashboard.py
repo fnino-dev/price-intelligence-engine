@@ -6,7 +6,7 @@ from .cli import best_by_category, load_offers
 from .historical import historical_stats
 from .models import Offer
 from .scoring import decision, score
-from .validation import suspicious_reason
+from .validation import suspicious_reason`r`nfrom .coupons import best_coupon_by_vendor
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,7 +39,7 @@ def render_offer(offer: Offer) -> str:
 def main() -> None:
     offers = load_offers()
     best = best_by_category(offers)
-    stats = historical_stats(HISTORY)
+    stats = historical_stats(HISTORY)`r`n    coupons = best_coupon_by_vendor()
 
     ranked = sorted(offers, key=score, reverse=True)
 
@@ -56,7 +56,7 @@ def main() -> None:
         lines.append("")
 
     lines += [
-        "## 📊 Top ranking global",
+        "## 🎟️ Best coupons by vendor",`r`n        "",`r`n    ]`r`n`r`n    for vendor, coupon in sorted(coupons.items()):`r`n        lines.append(f"- {vendor}: {coupon['code']} | {coupon['typical_discount_pct']}% | {coupon['status']} | {coupon['source']}")`r`n`r`n    lines += [`r`n        "## 📊 Top ranking global",
         "",
     ]
 
@@ -112,3 +112,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

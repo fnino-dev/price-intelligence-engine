@@ -1,0 +1,50 @@
+﻿[
+  {
+    "vendor": "MyProtein",
+    "code": "sump",
+    "source": "app",
+    "status": "working",
+    "typical_discount_pct": 45,
+    "notes": "Muy frecuente y estable"
+  },
+  {
+    "vendor": "MyProtein",
+    "code": "ryan",
+    "source": "community",
+    "status": "working",
+    "typical_discount_pct": 40,
+    "notes": "Frecuente en campañas"
+  },
+  {
+    "vendor": "MyProtein",
+    "code": "joe",
+    "source": "community",
+    "status": "working",
+    "typical_discount_pct": 40,
+    "notes": "Variable según campaña"
+  },
+  {
+    "vendor": "MyProtein",
+    "code": "appes",
+    "source": "app",
+    "status": "working",
+    "typical_discount_pct": 42,
+    "notes": "Relacionado con promos app"
+  },
+  {
+    "vendor": "MyProtein",
+    "code": "exclusivo",
+    "source": "community",
+    "status": "sometimes",
+    "typical_discount_pct": 35,
+    "notes": "No siempre activo"
+  },
+  {
+    "vendor": "HSN",
+    "code": "ESTUHSN",
+    "source": "student/community",
+    "status": "working",
+    "typical_discount_pct": 10,
+    "notes": "Muy utilizado históricamente"
+  }
+]
