@@ -1,5 +1,6 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from .cli import best_by_category, load_offers
@@ -13,7 +14,21 @@ from .validation import suspicious_reason
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "data" / "reports" / "dashboard.md"
 HISTORY = ROOT / "data" / "history" / "price_history.csv"
+WARNINGS = ROOT / "data" / "reports" / "extraction_warnings.json"
 
+
+
+
+def load_warnings() -> list[dict]:
+    if not WARNINGS.exists():
+        return []
+
+    try:
+        data = json.loads(WARNINGS.read_text(encoding="utf-8-sig"))
+    except json.JSONDecodeError:
+        return []
+
+    return data if isinstance(data, list) else []
 
 def render_offer(offer: Offer) -> str:
     protein_real = (
@@ -121,6 +136,24 @@ def main() -> None:
             lines.append(render_offer(offer))
     else:
         lines.append("- No suspicious prices detected.")
+
+    warnings = load_warnings()
+
+    lines += [
+        "",
+        "## EXTRACTION WARNINGS",
+        "",
+    ]
+
+    if warnings:
+        for item in warnings:
+            offer = item.get("offer", {})
+            lines.append(
+                f"- {offer.get('vendor','unknown')} | {offer.get('product','unknown')} | "
+                f"{offer.get('price_eur','n/a')} EUR | REASON={item.get('reason','unknown')}"
+            )
+    else:
+        lines.append("- No extraction warnings.")
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text("\n".join(lines), encoding="utf-8")

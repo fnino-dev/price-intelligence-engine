@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 import json
@@ -6,10 +6,13 @@ from pathlib import Path
 
 from .add_offer import offer_key
 from .cli import main as rebuild_reports
+from .extractor_validation import validation_reason
+
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "current_offers.json"
+WARNINGS = ROOT / "data" / "reports" / "extraction_warnings.json"
 
 
 def load_json(path: Path) -> list[dict]:
@@ -47,8 +50,18 @@ def main() -> None:
 
     added = 0
     updated = 0
+    skipped = 0
+    warnings: list[dict] = []
 
     for offer in incoming:
+        reason = validation_reason(offer)
+        if reason:
+            skipped += 1
+            warning = {"offer": offer, "reason": reason}
+            warnings.append(warning)
+            print(f"SKIPPED INVALID OFFER: {reason} | {offer.get('product', 'unknown')}")
+            continue
+
         key = offer_key(offer)
 
         if key in index:
@@ -60,10 +73,12 @@ def main() -> None:
             added += 1
 
     save_json(DATA, current)
+    save_json(WARNINGS, warnings)
 
     print(f"Imported {len(incoming)} offers.")
     print(f"Added: {added}")
     print(f"Updated: {updated}")
+    print(f"Skipped invalid: {skipped}")
 
     if args.rebuild:
         rebuild_reports()
